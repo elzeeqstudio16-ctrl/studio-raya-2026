@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Studio Raya 2026 | Elzeeq Studio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--primary:#C6A969;
+--dark:#1a1a1a;
+--soft:#f8f6f2;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:'Inter',sans-serif;
+background:#faf9f6;
+color:var(--dark);
+line-height:1.6;
+}
+
+header{
+height:90vh;
+background:url('YOUR_IMAGE.jpg') center/cover no-repeat;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+color:white;
+position:relative;
+}
+
+header::after{
+content:'';
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.45);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+max-width:800px;
+padding:20px;
+}
+
+h1{
+font-family:'Playfair Display',serif;
+font-size:48px;
+margin-bottom:20px;
+letter-spacing:1px;
+}
+
+.hero-content p{
+font-size:18px;
+opacity:0.9;
+margin-bottom:30px;
+}
+
+.btn{
+display:inline-block;
+padding:14px 30px;
+background:var(--primary);
+color:white;
+text-decoration:none;
+border-radius:40px;
+font-weight:500;
+transition:0.3s;
+}
+
+.btn:hover{
+background:#a88a4d;
+transform:translateY(-3px);
+}
+
+section{
+padding:80px 20px;
+max-width:1100px;
+margin:auto;
+}
+
+.section-title{
+font-family:'Playfair Display',serif;
+font-size:36px;
+margin-bottom:20px;
+text-align:center;
+}
+
+.description{
+text-align:center;
+max-width:700px;
+margin:0 auto 50px auto;
+color:#555;
+}
+
+.booking-box{
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.05);
+}
+
+input[type="date"]{
+padding:12px;
+border:1px solid #ddd;
+border-radius:8px;
+margin-bottom:20px;
+width:100%;
+}
+
+#slotList{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+gap:12px;
+}
+
+.slot-btn{
+padding:12px;
+border-radius:10px;
+border:1px solid #ddd;
+background:white;
+cursor:pointer;
+transition:0.3s;
+font-size:13px;
+}
+
+.slot-btn:hover{
+background:var(--primary);
+color:white;
+}
+
+.slot-btn.full{
+background:#eee;
+color:#999;
+cursor:not-allowed;
+}
+
+footer{
+background:#111;
+color:#aaa;
+text-align:center;
+padding:30px;
+margin-top:80px;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="hero-content">
+<h1>Studio Raya 2026</h1>
+<p>Raikan Syawal dengan potret eksklusif dalam suasana elegan dan penuh kemewahan minimalis.  
+Direka khas untuk keluarga yang menghargai estetika, keselesaan dan kualiti premium.</p>
+<a href="#booking" class="btn">Tempah Slot Sekarang</a>
+</div>
+</header>
+
+<section>
+<h2 class="section-title">Pengalaman Fotografi Premium</h2>
+<p class="description">
+Elzeeq Studio mempersembahkan set Studio Raya 2026 berkonsepkan soft beige aesthetic.  
+Setiap sudut direka dengan pencahayaan profesional dan sentuhan artistik yang menonjolkan keanggunan serta keaslian momen keluarga anda.
+</p>
+</section>
+
+<section id="booking">
+<h2 class="section-title">Tempahan Slot Eksklusif</h2>
+
+<div class="booking-box">
+
+<input type="date" id="bookingDate">
+
+<div id="slotList"></div>
+
+</div>
+</section>
+
+<footer>
+© 2026 Elzeeq Studio. Hak Cipta Terpelihara.  
+Pengalaman Fotografi Raya Bertaraf Premium.
+</footer>
+
+<script>
+const container = document.getElementById('slotList');
+const dateInput = document.getElementById('bookingDate');
+
+const SLOT_LIMIT = 3;
+const PROMO_LIMIT = 50;
+
+const RAMADHAN_START = new Date("2026-02-18");
+const SYAWAL_END = new Date("2026-04-08");
+const RAYA_FIRST = new Date("2026-03-20");
+
+dateInput.min = RAMADHAN_START.toISOString().split("T")[0];
+dateInput.max = SYAWAL_END.toISOString().split("T")[0];
+
+function getPrice(selectedDate) {
+let dateObj = new Date(selectedDate);
+let totalPromoUsed = localStorage.getItem("promoCount") || 0;
+
+if (dateObj.toDateString() === RAYA_FIRST.toDateString()) {
+return 130;
+}
+
+if (totalPromoUsed < PROMO_LIMIT) {
+return 100;
+}
+
+return 120;
+}
+
+function generateSlots(selectedDate) {
+container.innerHTML = "";
+let startMins = 11 * 60;
+const endMins = 23 * 60;
+
+while (startMins + 15 <= endMins) {
+
+let h = Math.floor(startMins / 60);
+let m = startMins % 60;
+let displayH = h > 12 ? h - 12 : h;
+let ampm = h >= 12 ? "PM" : "AM";
+let timeStr = `${displayH}:${m === 0 ? "00" : m} ${ampm}`;
+
+const slotKey = `${selectedDate}_${timeStr}`;
+let currentCount = localStorage.getItem(slotKey) || 0;
+
+const btn = document.createElement('button');
+btn.className = "slot-btn";
+
+let price = getPrice(selectedDate);
+
+if (currentCount >= SLOT_LIMIT) {
+btn.innerText = timeStr + " (FULL)";
+btn.disabled = true;
+btn.classList.add("full");
+} else {
+btn.innerText = `${timeStr} - RM${price}`;
+btn.onclick = () => {
+
+let confirmBooking = confirm(`Pengesahan tempahan?\nTarikh: ${selectedDate}\nMasa: ${timeStr}\nHarga: RM${price}`);
+
+if (!confirmBooking) return;
+
+localStorage.setItem(slotKey, parseInt(currentCount) + 1);
+
+let totalPromoUsed = localStorage.getItem("promoCount") || 0;
+if (price == 100) {
+localStorage.setItem("promoCount", parseInt(totalPromoUsed) + 1);
+}
+
+const waMsg = `Assalamualaikum Elzeeq Studio.%0A%0ASaya ingin membuat tempahan Studio Raya 2026:%0A%0ANama:%0ANo Telefon:%0ATarikh: ${selectedDate}%0AMasa: ${timeStr}%0AHarga: RM${price}%0AJumlah Orang:%0A%0AAdd-on Frame (Nyatakan Saiz):`;
+
+window.open(`https://wa.me/601160611731?text=${waMsg}`, '_blank');
+
+generateSlots(selectedDate);
+};
+}
+
+container.appendChild(btn);
+startMins += 15;
+}
+}
+
+dateInput.addEventListener('change', function () {
+if (!this.value) return;
+generateSlots(this.value);
+});
+</script>
+
+</body>
+</html>
